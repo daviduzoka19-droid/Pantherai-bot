@@ -1,0 +1,16 @@
+# Trading engine
+MetaTrader5>=5.0.45      # Windows only - see engine/mt5_client.py docstring
+pandas>=2.0
+numpy>=1.24
+
+# Backend API
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+
+# Push notifications (Web Push / VAPID)
+pywebpush>=2.0
+py-vapid>=1.9
+
+# .env loading
+python-dotenv>=1.0

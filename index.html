@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Panther AI</title>
+<meta name="theme-color" content="#04070A" />
+<meta name="description" content="AI-assisted MT5 trading companion" />
+
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Panther AI" />
+<link rel="icon" href="/icons/icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --bg: #04070A;
+    --surface: rgba(15,24,20,0.62);
+    --surface-solid: #0A1210;
+    --surface-raised: #0D1714;
+    --border: rgba(60,214,150,0.14);
+    --border-strong: rgba(60,214,150,0.34);
+    --border-hairline: rgba(255,255,255,0.06);
+    --text: #EAFBF1;
+    --text-dim: #9FB8AA;
+    --muted: #5E7669;
+    --accent: #33FFA6;
+    --accent-soft: rgba(51,255,166,0.14);
+    --accent-deep: #0E5A38;
+    --red: #FF4D6D;
+    --red-soft: rgba(255,77,109,0.14);
+    --amber: #FFB020;
+    --amber-soft: rgba(255,176,32,0.10);
+    --nav-bg: rgba(6,10,8,0.92);
+    --glow: 0 0 32px rgba(51,255,166,0.22);
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; padding: 20px 16px 110px; }
+
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+
+  .backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse 600px 400px at 50% -5%, rgba(51,255,166,0.08), transparent),
+                radial-gradient(ellipse 500px 500px at 100% 100%, rgba(51,255,166,0.05), transparent); }
+
+  .glass { position: relative; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 12px 30px rgba(0,0,0,0.35); }
+
+  .hud-corner { position: absolute; width: 14px; height: 14px; opacity: 0.55; border-color: var(--accent); }
+  .hud-corner.tl { top: 8px; left: 8px; border-top: 1.5px solid; border-left: 1.5px solid; }
+  .hud-corner.tr { top: 8px; right: 8px; border-top: 1.5px solid; border-right: 1.5px solid; }
+  .hud-corner.bl { bottom: 8px; left: 8px; border-bottom: 1.5px solid; border-left: 1.5px solid; }
+  .hud-corner.br { bottom: 8px; right: 8px; border-bottom: 1.5px solid; border-right: 1.5px solid; }
+
+  .pill { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .pill-buy { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border-strong); }
+  .pill-sell { background: var(--red-soft); color: var(--red); border: 1px solid rgba(255,77,109,0.4); }
+  .pill-accent { background: transparent; color: var(--accent); border: 1px solid var(--border-strong); }
+
+  .mono { font-family: var(--font-mono); }
+  .display { font-family: var(--font-display); }
+  .muted { color: var(--muted); }
+  .dim { color: var(--text-dim); }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); display: inline-block; animation: dotPulse 2s ease-in-out infinite; }
+  @keyframes dotPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(51,255,166,0.5); } 50% { box-shadow: 0 0 0 5px rgba(51,255,166,0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.35s ease-out; }
+
+  button { font-family: var(--font-body); cursor: pointer; }
+  .btn-primary { width: 100%; padding: 14px 0; border-radius: 13px; background: var(--accent); color: #04140C;
+    font-weight: 700; font-size: 14px; border: none; box-shadow: var(--glow); }
+  .btn-ghost { padding: 8px 14px; border-radius: 9px; background: rgba(255,255,255,0.05); color: var(--text-dim);
+    border: 1px solid var(--border-hairline); font-size: 12px; }
+  .btn-danger-soft { width: 100%; padding: 13px 0; border-radius: 12px; background: var(--red-soft); color: var(--red);
+    font-weight: 700; font-size: 13px; border: 1px solid rgba(255,77,109,0.3); display:flex; align-items:center; justify-content:center; gap:7px; }
+  .btn-danger-soft:disabled { background: rgba(255,255,255,0.03); color: var(--muted); border-color: var(--border-hairline); }
+  .btn-danger { flex: 1; padding: 12px 0; border-radius: 10px; background: var(--red); color: #2A0008; font-weight: 700; border: none; font-size: 13px; }
+
+  .stat-grid { display: flex; gap: 12px; margin-top: 12px; }
+  .stat-card { flex: 1; min-width: 0; }
+  .stat-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+  .stat-value { font-size: 21px; font-weight: 700; margin-top: 5px; }
+
+  .navbar { position: fixed; bottom: 0; left: 0; right: 0; max-width: 480px; margin: 0 auto; background: var(--nav-bg);
+    backdrop-filter: blur(16px); border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+    padding: 10px 6px calc(10px + env(safe-area-inset-bottom)); z-index: 5; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 14px; border-radius: 20px; }
+  .nav-item.active { background: var(--accent); margin-top: -12px; box-shadow: var(--glow); }
+  .nav-item svg { stroke: var(--muted); }
+  .nav-item.active svg { stroke: #04140C; }
+  .nav-item span { font-size: 8.5px; color: var(--muted); font-weight: 500; }
+  .nav-item.active span { color: #04140C; font-weight: 700; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); backdrop-filter: blur(5px);
+    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 26px; }
+  .modal-card { max-width: 340px; width: 100%; background: rgba(15,24,20,0.95); }
+
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--surface-solid);
+    border: 1px solid var(--border); color: var(--text); padding: 10px 18px; border-radius: 10px; font-size: 13px;
+    z-index: 200; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+
+  ::placeholder { color: var(--muted); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div id="app"><p class="muted" style="padding-top:40px;text-align:center;">Loading Panther AI…</p></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
